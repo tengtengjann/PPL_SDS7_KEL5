@@ -244,7 +244,7 @@ class HomeController extends Controller
         }
 
         // Misi harian aktif untuk ditampilkan sekilas
-        $dailyMissions = Mission::limit(3)->get();
+        $dailyMissions = Mission::active()->limit(3)->get();
 
         return view('home', compact(
             'platformInfo',

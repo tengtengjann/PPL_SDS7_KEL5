@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserBadge;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class BadgeController extends Controller
 {
@@ -108,7 +109,10 @@ class BadgeController extends Controller
                                         ->count(),
             'quizzes_passed'     => QuizResult::where('user_id', $user->id)->count(),
             'xp_reached'         => $user->xp ?? 0,
-            'missions_completed' => 0, // Implementasikan sesuai logika tracking misi
+            'missions_completed' => DB::table('mission_user')
+                                        ->where('user_id', $user->id)
+                                        ->where('is_completed', true)
+                                        ->count(),
         ];
     }
 }

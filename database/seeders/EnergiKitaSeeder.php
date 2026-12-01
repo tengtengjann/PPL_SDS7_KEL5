@@ -127,28 +127,8 @@ class EnergiKitaSeeder extends Seeder
             );
         }
 
-        // 3. Missions
-        $missions = [
-            [
-                'title' => 'Pelajari Modul Dasar PLTS Fotovoltaik',
-                'xp' => 25,
-                'criteria' => 'Selesaikan membaca materi modul Energi Surya dasar.',
-            ],
-            [
-                'title' => 'Uji Pemahaman: Kuis Cepat Energi Angin',
-                'xp' => 30,
-                'criteria' => 'Jawab minimal 3 pertanyaan kuis turbin angin dengan benar.',
-            ],
-            [
-                'title' => 'Terapkan 3 Aksi Hemat Energi Hari Ini',
-                'xp' => 20,
-                'criteria' => 'Centang checklist konservasi energi rumah tangga.',
-            ],
-        ];
-
-        foreach ($missions as $mission) {
-            Mission::updateOrCreate(['title' => $mission['title']], $mission);
-        }
+        // 3. Missions (didelegasikan ke MissionSeeder agar konsisten dengan skema F-07)
+        $this->call(MissionSeeder::class);
 
         // 4. Quizzes & Questions
         if (!empty($createdMaterials)) {

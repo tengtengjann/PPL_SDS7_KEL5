@@ -78,6 +78,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Misi harian yang dilacak penyelesaiannya per pengguna (pivot mission_user).
+     */
+    public function missions(): BelongsToMany
+    {
+        return $this->belongsToMany(Mission::class, 'mission_user')
+                    ->withPivot(['current_progress', 'is_completed', 'xp_claimed', 'completed_at'])
+                    ->withTimestamps();
+    }
+
+    /**
      * Get user's current badge based on XP threshold.
      */
     public function getCurrentBadgeAttribute(): ?Achievement

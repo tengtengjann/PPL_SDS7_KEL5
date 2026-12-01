@@ -16,8 +16,17 @@
     <p class="text-slate-600 max-w-xl mx-auto text-base leading-relaxed">
         Fitur mini-game simulasi pengelolaan jaringan pembangkit listrik tenaga surya, angin, dan hidro sedang dalam tahap pengerjaan oleh tim pengembang Sprint berikutnya.
     </p>
-    <div>
-        <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <form method="POST" action="{{ route('games.complete') }}">
+            @csrf
+            <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D3A1E] hover:bg-[#1F2915] text-white font-semibold text-sm shadow-xs transition cursor-pointer">
+                Selesaikan Simulasi Mini Game ✓
+            </button>
+        </form>
+        <a href="{{ route('missions.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#E6EFE0] hover:bg-[#D5E1CA] text-[#2D3A1E] font-semibold text-sm transition">
+            Kembali ke Misi Harian &rarr;
+        </a>
+        <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 font-semibold text-sm transition">
             &larr; Kembali ke Beranda
         </a>
     </div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningProgressController;
 use App\Http\Controllers\MaterialAdminController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionAdminController;
 use App\Http\Controllers\QuizController;
@@ -40,6 +41,7 @@ Route::prefix('materials')->name('materials.')->group(function () {
     Route::get('/', [MaterialController::class, 'index'])->name('index');
     Route::get('/category/{category}', [MaterialController::class, 'category'])->name('category');
     Route::get('/{id}', [MaterialController::class, 'show'])->name('show');
+    Route::post('/{id}/complete', [MaterialController::class, 'complete'])->name('complete');
 });
 
 // Endpoint API pendukung untuk F-06
@@ -78,14 +80,17 @@ Route::prefix('quiz')->name('quiz.')->group(function () {
 });
 
 
-// 3. Misi Harian (missions.index)
-Route::prefix('missions')->name('missions.')->group(function () {
-    Route::get('/', function () {
-        $missions = Mission::all();
-        return view('pages.misi-index', compact('missions'));
-    })->name('index');
+// 3. Misi Harian (F-07: PBI-019, PBI-020, PBI-021)
+Route::get('/misi', [MissionController::class, 'index'])->name('missions.index');
+Route::post('/misi/{id}/progress', [MissionController::class, 'progress'])->name('missions.progress');
+Route::post('/misi/{id}/complete', [MissionController::class, 'complete'])->name('missions.complete');
+Route::post('/misi/{id}/claim', [MissionController::class, 'claim'])->name('missions.claim');
+
+// Alias kompatibilitas URL /missions dan nama rute misi.index
+Route::get('/missions', function () {
+    return redirect()->route('missions.index');
 });
-Route::get('/misi', function () {
+Route::get('/misi-harian', function () {
     return redirect()->route('missions.index');
 })->name('misi.index');
 
@@ -94,6 +99,18 @@ Route::get('/misi', function () {
 Route::get('/games', function () {
     return view('pages.game-index');
 })->name('games.index');
+
+Route::post('/games/complete', function (Request $request) {
+    $missionResult = app(\App\Services\MissionProgressService::class)->recordActivity($request, 'play_game', 1);
+    $message = 'Simulasi mini-game energi bersih selesai!';
+    if (!empty($missionResult['ready_to_claim'])) {
+        $message .= ' Syarat misi harian terpenuhi — silakan klaim XP Anda di halaman Misi Harian.';
+    } elseif ($missionResult['updated_count'] > 0) {
+        $message .= ' Progres misi harian terkait telah diperbarui.';
+    }
+
+    return redirect()->route('games.index')->with('success', $message);
+})->name('games.complete');
 
 Route::get('/game', function () {
     return redirect()->route('games.index');

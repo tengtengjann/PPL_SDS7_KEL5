@@ -222,6 +222,25 @@
         @endforeach
     </div>
 
+    {{-- Info Pembaruan Progres Misi Harian (F-07) --}}
+    @if(!empty($missionSummary['updated_count']) || !empty($missionSummary['ready_to_claim']))
+        <div class="mt-6 rounded-2xl bg-[#E6EFE0] border border-[#CFDEC4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="text-sm text-[#2D3A1E]">
+                <p class="font-bold">Progres Misi Harian Diperbarui!</p>
+                <p class="text-xs mt-0.5 text-[#3D5229]">
+                    @if(!empty($missionSummary['ready_to_claim']))
+                        Syarat misi "{{ implode('", "', $missionSummary['ready_to_claim']) }}" sudah terpenuhi. Kembali ke Misi Harian untuk klaim XP!
+                    @else
+                        Jawaban kuis Anda telah menambah progres misi harian terkait.
+                    @endif
+                </p>
+            </div>
+            <a href="{{ route('missions.index') }}" class="px-5 py-2.5 rounded-full bg-[#2D3A1E] hover:bg-[#1F2915] text-white text-xs font-semibold shrink-0 text-center transition">
+                Klaim XP di Misi Harian &rarr;
+            </a>
+        </div>
+    @endif
+
     {{-- Tombol Aksi Bawah --}}
     <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
         <a href="{{ route('quiz.show', $quiz) }}"
@@ -233,6 +252,10 @@
            class="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-700 text-sm font-bold shadow-xs transition-all transform hover:-translate-y-0.5 active:translate-y-0 w-full sm:w-auto">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
             Kembali ke Daftar Kuis
+        </a>
+        <a href="{{ route('missions.index') }}"
+           class="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-[#E6EFE0] border border-[#CFDEC4] hover:bg-[#D5E1CA] text-[#2D3A1E] text-sm font-bold shadow-xs transition w-full sm:w-auto">
+            Kembali ke Misi Harian &rarr;
         </a>
     </div>
 </div>

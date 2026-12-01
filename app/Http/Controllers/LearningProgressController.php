@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Material;
 use App\Models\Progress;
+use App\Services\MissionProgressService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LearningProgressController extends Controller
@@ -45,7 +47,7 @@ class LearningProgressController extends Controller
     /**
      * Menandai materi sebagai selesai (completed) untuk user yang login.
      */
-    public function markComplete($materialId)
+    public function markComplete(Request $request, $materialId, MissionProgressService $missionProgressService)
     {
         $user = Auth::user();
 
@@ -62,7 +64,9 @@ class LearningProgressController extends Controller
             ]
         );
 
+        $missionProgressService->recordActivity($request, 'read_material', 1, $user);
+
         return redirect()->route('learning-progress.index')
-            ->with('success', 'Materi "' . $material->title . '" berhasil ditandai selesai!');
+            ->with('success', 'Materi "' . $material->title . '" berhasil ditandai selesai! Progres misi harian terkait juga diperbarui.');
     }
 }

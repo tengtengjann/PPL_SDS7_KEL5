@@ -6,6 +6,7 @@ use App\Models\Progress;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizResult;
+use App\Services\MissionProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -122,6 +123,13 @@ class QuizController extends Controller
             }
         }
 
+        // Perbarui progres misi harian bertipe kuis (complete_quiz)
+        $missionSummary = app(MissionProgressService::class)->recordActivity(
+            $request,
+            'complete_quiz',
+            max(1, $correctCount)
+        );
+
         return view('quiz.result', compact(
             'quiz',
             'results',
@@ -129,7 +137,8 @@ class QuizController extends Controller
             'correctCount',
             'wrongCount',
             'totalQuestions',
-            'xpEarned'
+            'xpEarned',
+            'missionSummary'
         ));
     }
 }

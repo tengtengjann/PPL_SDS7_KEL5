@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Material;
+use App\Models\Progress;
+use App\Services\MissionProgressService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class MaterialController extends Controller
@@ -142,6 +146,51 @@ class MaterialController extends Controller
     public function show(int|string $id): View
     {
         $material = Material::with('quizzes')->findOrFail($id);
-        return view('pages.materi-detail', compact('material'));
+        $isMaterialCompleted = Auth::check()
+            ? Progress::where('user_id', Auth::id())
+                ->where('material_id', $material->id)
+                ->where('status', 'completed')
+                ->exists()
+            : in_array($material->id, session('guest_completed_materials', []), true);
+
+        return view('pages.materi-detail', compact('material', 'isMaterialCompleted'));
+    }
+
+    /**
+     * Menandai materi sebagai selesai dibaca dan memperbarui progres misi harian (read_material).
+     */
+    public function complete(Request $request, int|string $id, MissionProgressService $missionProgressService): RedirectResponse
+    {
+        $material = Material::findOrFail($id);
+
+        if (Auth::check()) {
+            Progress::updateOrCreate(
+                [
+                    'user_id'     => Auth::id(),
+                    'material_id' => $material->id,
+                ],
+                [
+                    'status' => 'completed',
+                ]
+            );
+        } else {
+            $completedIds = $request->session()->get('guest_completed_materials', []);
+            if (!in_array($material->id, $completedIds, true)) {
+                $completedIds[] = $material->id;
+                $request->session()->put('guest_completed_materials', $completedIds);
+            }
+        }
+
+        $missionResult = $missionProgressService->recordActivity($request, 'read_material', 1);
+
+        $message = 'Materi "' . $material->title . '" berhasil ditandai selesai!';
+        if (!empty($missionResult['ready_to_claim'])) {
+            $message .= ' Progres misi harian terpenuhi — kembali ke halaman Misi Harian untuk klaim XP!';
+        } elseif ($missionResult['updated_count'] > 0) {
+            $message .= ' Progres misi harian terkait telah diperbarui.';
+        }
+
+        return redirect()->route('materials.show', $material->id)
+            ->with('success', $message);
     }
 }

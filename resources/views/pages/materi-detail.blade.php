@@ -43,17 +43,30 @@
 
         <div class="pt-6 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
             <span class="text-xs text-stone-400">Modul Edukasi SDG 7 &bull; EnergiKita &bull; Organisasi SRE</span>
-            @if($material->quizzes->count() > 0)
-                <a href="{{ route('quiz.show', $material->quizzes->first()) }}" class="px-6 py-2.5 rounded-full bg-[#2D3A1E] hover:bg-[#1E2815] text-white font-medium text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                    <span>Ikuti Kuis Materi Ini</span>
-                    <span>↗</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <form method="POST" action="{{ route('materials.complete', $material->id) }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-6 py-2.5 rounded-full {{ !empty($isMaterialCompleted) ? 'bg-[#E6EFE0] text-[#2D3A1E] border border-[#CFDEC4]' : 'bg-[#2D3A1E] hover:bg-[#1E2815] text-white' }} font-semibold text-xs shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>{{ !empty($isMaterialCompleted) ? 'Materi Selesai ✓' : 'Tandai Materi Selesai' }}</span>
+                    </button>
+                </form>
+
+                <a href="{{ route('missions.index') }}" class="px-5 py-2.5 rounded-full bg-[#FAF7F2] hover:bg-[#EDE7DD] text-[#54452F] border border-[#DCD4C7] font-semibold text-xs transition inline-flex items-center gap-1.5">
+                    <span>Kembali ke Misi Harian</span>
                 </a>
-            @else
-                <a href="{{ route('materials.index') }}" class="px-6 py-2.5 rounded-full bg-[#E6EFE0] hover:bg-[#D5E1CA] text-[#2D3A1E] font-semibold text-xs transition inline-flex items-center gap-1.5">
-                    <span>Kembali ke Daftar Materi</span>
-                    <span>↗</span>
-                </a>
-            @endif
+
+                @if($material->quizzes->count() > 0)
+                    <a href="{{ route('quiz.show', $material->quizzes->first()) }}" class="px-6 py-2.5 rounded-full bg-[#E6EFE0] hover:bg-[#D5E1CA] text-[#2D3A1E] font-semibold text-xs transition inline-flex items-center gap-1.5">
+                        <span>Ikuti Kuis Materi Ini</span>
+                        <span>↗</span>
+                    </a>
+                @else
+                    <a href="{{ route('materials.index') }}" class="px-6 py-2.5 rounded-full bg-[#E6EFE0] hover:bg-[#D5E1CA] text-[#2D3A1E] font-semibold text-xs transition inline-flex items-center gap-1.5">
+                        <span>Kembali ke Daftar Materi</span>
+                        <span>↗</span>
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 </div>

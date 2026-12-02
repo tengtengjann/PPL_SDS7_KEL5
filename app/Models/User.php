@@ -68,6 +68,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Riwayat pengerjaan Tantangan Skenario Energi oleh pengguna (F-11).
+     */
+    public function energyScenarioSubmissions(): HasMany
+    {
+        return $this->hasMany(EnergyScenarioSubmission::class);
+    }
+
+    /**
+     * Studi kasus energi yang dibuat oleh pengguna Organisasi SRE (F-11).
+     */
+    public function createdEnergyScenarios(): HasMany
+    {
+        return $this->hasMany(EnergyScenario::class, 'created_by');
+    }
+
+    /**
      * Badge yang sudah diraih oleh user (relasi many-to-many via user_badges).
      */
     public function badges(): BelongsToMany

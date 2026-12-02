@@ -119,6 +119,7 @@
             ['route' => 'home', 'label' => 'Beranda', 'active' => ['home']],
             ['route' => 'materials.index', 'label' => 'Materi', 'active' => ['materials.*', 'materi.*']],
             ['route' => 'quizzes.index', 'label' => 'Kuis', 'active' => ['quizzes.*', 'kuis.*', 'quiz.*']],
+            ['route' => 'scenarios.index', 'label' => 'Tantangan', 'active' => ['scenarios.*']],
             ['route' => 'missions.index', 'label' => 'Misi', 'active' => ['missions.*', 'misi.*']],
             ['route' => 'games.index', 'label' => 'Game', 'active' => ['games.*', 'game.*']],
             ['route' => 'leaderboard.index', 'label' => 'Peringkat', 'active' => ['leaderboard.*', 'peringkat.*']],
@@ -217,6 +218,7 @@
                                     <div class="my-1 border-t border-stone-100"></div>
                                     <p class="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-stone-400 font-semibold">Panel SRE</p>
                                     <a href="{{ route('admin.materials.index') }}" class="block px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-50">Kelola Materi &amp; Kuis</a>
+                                    <a href="{{ route('admin.scenarios.index') }}" class="block px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-50">Kelola Studi Kasus Energi</a>
                                     <a href="{{ route('admin.badges.index') }}" class="block px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-50">Kelola Badge</a>
                                 @endif
                                 <div class="my-1 border-t border-stone-100"></div>
@@ -248,6 +250,7 @@
                 <a href="{{ route('home') }}" class="py-2 {{ request()->routeIs('home') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Beranda</a>
                 <a href="{{ route('materials.index') }}" class="py-2 {{ request()->routeIs('materials.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Materi Belajar</a>
                 <a href="{{ route('quizzes.index') }}" class="py-2 {{ request()->routeIs('quizzes.*', 'quiz.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Kuis Cepat</a>
+                <a href="{{ route('scenarios.index') }}" class="py-2 {{ request()->routeIs('scenarios.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Tantangan Skenario Energi</a>
                 <a href="{{ route('missions.index') }}" class="py-2 {{ request()->routeIs('missions.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Misi Harian</a>
                 <a href="{{ route('games.index') }}" class="py-2 {{ request()->routeIs('games.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Game Edukasi</a>
                 <a href="{{ route('leaderboard.index') }}" class="py-2 {{ request()->routeIs('leaderboard.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Papan Peringkat</a>
@@ -259,6 +262,7 @@
                     @if($isSre)
                         <div class="mt-2 pt-3 border-t border-stone-200 grid gap-1">
                             <a href="{{ route('admin.materials.index') }}" class="py-2 font-semibold text-[#2D3A1E]">Panel SRE — Materi &amp; Kuis</a>
+                            <a href="{{ route('admin.scenarios.index') }}" class="py-2 font-semibold text-[#2D3A1E]">Panel SRE — Studi Kasus Energi</a>
                             <a href="{{ route('admin.badges.index') }}" class="py-2 font-semibold text-[#2D3A1E]">Panel SRE — Badge</a>
                         </div>
                     @endif
@@ -313,6 +317,7 @@
                     <a href="{{ route('home') }}" class="font-serif text-base text-stone-900">EnergiKita.</a>
                     <a href="{{ route('materials.index') }}" class="hover:text-stone-900 transition">Materi Belajar</a>
                     <a href="{{ route('quizzes.index') }}" class="hover:text-stone-900 transition">Kuis Cepat</a>
+                    <a href="{{ route('scenarios.index') }}" class="hover:text-stone-900 transition">Tantangan Energi</a>
                     <a href="{{ route('missions.index') }}" class="hover:text-stone-900 transition">Misi Harian</a>
                     <a href="{{ route('leaderboard.index') }}" class="hover:text-stone-900 transition">Peringkat</a>
                     <a href="{{ route('profile.index') }}" class="hover:text-stone-900 transition">Profil</a>

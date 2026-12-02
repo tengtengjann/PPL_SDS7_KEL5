@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\BadgeAdminController;
 use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\EnergyScenarioAdminController;
+use App\Http\Controllers\EnergyScenarioController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningProgressController;
 use App\Http\Controllers\MaterialAdminController;
@@ -131,12 +133,20 @@ Route::get('/peringkat', function () {
 })->name('peringkat.index');
 
 
-// 6. Profil Pengguna, Progres Belajar, Riwayat Kuis — dilindungi middleware auth
+// 6. Profil Pengguna, Progres Belajar, Riwayat Kuis, & Tantangan Skenario Energi — dilindungi middleware auth
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/learning-progress', [LearningProgressController::class, 'index'])->name('learning-progress.index');
     Route::post('/learning-progress/{material}/complete', [LearningProgressController::class, 'markComplete'])->name('learning-progress.complete');
     Route::get('/quiz-history', [QuizHistoryController::class, 'index'])->name('quiz-history.index');
+
+    // F-11 (PBI-032 & PBI-033): Tantangan Skenario Energi untuk Mahasiswa
+    Route::prefix('tantangan-energi')->name('scenarios.')->group(function () {
+        Route::get('/', [EnergyScenarioController::class, 'index'])->name('index');
+        Route::get('/hasil/{submission}', [EnergyScenarioController::class, 'result'])->name('result');
+        Route::get('/{scenario}', [EnergyScenarioController::class, 'show'])->name('show');
+        Route::post('/{scenario}/submit', [EnergyScenarioController::class, 'submit'])->name('submit');
+    });
 });
 
 Route::get('/profil', function () {
@@ -249,5 +259,16 @@ Route::middleware(['auth', 'role.sre'])->prefix('admin')->name('admin.')->group(
         Route::get('/{badge}/edit', [BadgeAdminController::class, 'edit'])->name('edit');
         Route::put('/{badge}',      [BadgeAdminController::class, 'update'])->name('update');
         Route::delete('/{badge}',   [BadgeAdminController::class, 'destroy'])->name('destroy');
+    });
+
+    // 4. F-11 (PBI-031): Kelola Studi Kasus Tantangan Skenario Energi
+    Route::prefix('scenarios')->name('scenarios.')->group(function () {
+        Route::get('/', [EnergyScenarioAdminController::class, 'index'])->name('index');
+        Route::get('/create', [EnergyScenarioAdminController::class, 'create'])->name('create');
+        Route::post('/', [EnergyScenarioAdminController::class, 'store'])->name('store');
+        Route::get('/{scenario}/edit', [EnergyScenarioAdminController::class, 'edit'])->name('edit');
+        Route::put('/{scenario}', [EnergyScenarioAdminController::class, 'update'])->name('update');
+        Route::patch('/{scenario}/toggle-publish', [EnergyScenarioAdminController::class, 'togglePublish'])->name('toggle-publish');
+        Route::delete('/{scenario}', [EnergyScenarioAdminController::class, 'destroy'])->name('destroy');
     });
 });

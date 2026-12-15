@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningProgressController;
 use App\Http\Controllers\MaterialAdminController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MiniGameController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionAdminController;
@@ -97,10 +98,12 @@ Route::get('/misi-harian', function () {
 })->name('misi.index');
 
 
-// 4. Game Edukasi (games.index)
-Route::get('/games', function () {
-    return view('pages.game-index');
-})->name('games.index');
+// 4. Game Edukasi (F-08: Mini Game Mencocokkan Sumber Energi)
+Route::get('/games', [MiniGameController::class, 'index'])->name('games.index');
+Route::post('/games/submit', [MiniGameController::class, 'submit'])->name('games.submit');
+Route::get('/games/submit', function () {
+    return redirect()->route('games.index');
+});
 
 Route::post('/games/complete', function (Request $request) {
     $missionResult = app(\App\Services\MissionProgressService::class)->recordActivity($request, 'play_game', 1);

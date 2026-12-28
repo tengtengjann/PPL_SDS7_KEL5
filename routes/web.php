@@ -5,6 +5,7 @@ use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\EnergyScenarioAdminController;
 use App\Http\Controllers\EnergyScenarioController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\LearningProgressController;
 use App\Http\Controllers\MaterialAdminController;
 use App\Http\Controllers\MaterialController;
@@ -122,14 +123,8 @@ Route::get('/game', function () {
 })->name('game.index');
 
 
-// 5. Peringkat / Leaderboard (leaderboard.index)
-Route::get('/leaderboard', function () {
-    $leaderboard = User::where('role', 'mahasiswa')
-        ->orderBy('xp', 'desc')
-        ->limit(10)
-        ->get();
-    return view('pages.peringkat-index', compact('leaderboard'));
-})->name('leaderboard.index');
+// 5. Peringkat / Leaderboard (PBI-028, PBI-029, PBI-030)
+Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 
 Route::get('/peringkat', function () {
     return redirect()->route('leaderboard.index');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\EnergyScenario;
 use App\Models\EnergyScenarioOption;
 use App\Models\EnergyScenarioSubmission;
+use App\Services\BadgeAchievementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -118,7 +119,19 @@ class EnergyScenarioController extends Controller
             'is_correct' => $isCorrect,
         ]);
 
-        return redirect()->route('scenarios.result', $submission);
+        // Validasi & pemberian badge otomatis berdasarkan pengerjaan tantangan energi (F-09)
+        $badgeService = app(BadgeAchievementService::class);
+        $newBadges = $badgeService->checkAndAwardBadge(
+            Auth::user(),
+            ['scenarios_completed', 'scenarios_correct']
+        );
+
+        $redirect = redirect()->route('scenarios.result', $submission);
+        if (!empty($newBadges)) {
+            $redirect->with('success', trim($badgeService->formatAwardMessage($newBadges)));
+        }
+
+        return $redirect;
     }
 
     /**

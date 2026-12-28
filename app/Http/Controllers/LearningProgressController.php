@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Material;
 use App\Models\Progress;
+use App\Services\BadgeAchievementService;
 use App\Services\MissionProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,7 +67,13 @@ class LearningProgressController extends Controller
 
         $missionProgressService->recordActivity($request, 'read_material', 1, $user);
 
+        // Validasi & pemberian badge otomatis (F-09)
+        $badgeService = app(BadgeAchievementService::class);
+        $newBadges = $badgeService->checkAndAwardBadge($user, ['modules_completed']);
+        $message = 'Materi "' . $material->title . '" berhasil ditandai selesai! Progres misi harian terkait juga diperbarui.'
+            . $badgeService->formatAwardMessage($newBadges);
+
         return redirect()->route('learning-progress.index')
-            ->with('success', 'Materi "' . $material->title . '" berhasil ditandai selesai! Progres misi harian terkait juga diperbarui.');
+            ->with('success', $message);
     }
 }

@@ -94,81 +94,102 @@
     </div>
 
     {{-- ============================================================
-         KOLEKSI BADGE PENCAPAIAN USER
+         ACHIEVEMENT & BADGES MAHASISWA (F-09 / PBI-027)
+         Hanya menampilkan badge yang SUDAH diperoleh oleh mahasiswa ini.
          ============================================================ --}}
-    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs">
-        <div class="flex items-center justify-between mb-6">
+    <div class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
             <div>
-                <h2 class="text-xl font-serif text-slate-900 flex items-center gap-2">
-                    <span>Koleksi Badge Saya</span>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4E6635]">
+                    Pencapaian Belajar &bull; F-09 (PBI-027)
+                </p>
+                <h2 class="mt-1 text-2xl font-serif text-stone-950">
+                    Achievement &amp; Badges
                 </h2>
-                <p class="text-sm text-slate-500 mt-1">Badge pencapaian yang sudah Anda raih di EnergiKita.</p>
+                <p class="text-sm text-stone-500 mt-1">
+                    Koleksi badge yang sudah berhasil Anda peroleh dari aktivitas belajar.
+                </p>
             </div>
-            <a href="{{ route('badges.index') }}" class="text-xs font-semibold text-[#2D3A1E] hover:underline transition hidden sm:inline">
-                Lihat Semua &rarr;
-            </a>
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="px-4 py-2 rounded-2xl bg-[#E6EFE0] border border-[#CFDEC4] text-center">
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-[#4E6635]">Terkumpul</p>
+                    <p class="text-lg font-serif text-[#2D3A1E] tabular-nums leading-tight">
+                        {{ $earnedBadges->count() }} <span class="text-xs text-[#4E6635]">/ {{ $totalBadges }}</span>
+                    </p>
+                </div>
+                <a href="{{ route('badges.index') }}" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition hidden sm:inline-flex items-center gap-1">
+                    <span>Daftar Badge</span>
+                    <span aria-hidden="true">↗</span>
+                </a>
+            </div>
         </div>
 
         @if($earnedBadges->count() > 0)
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach($earnedBadges as $userBadge)
-                    <div class="flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 hover:shadow-md transition-all duration-200">
-                        {{-- Ikon Badge --}}
-                        <div class="flex-shrink-0 w-14 h-14 rounded-xl bg-white shadow-sm flex items-center justify-center text-2xl border border-emerald-200">
-                            <span class="font-serif text-lg">{{ strtoupper(substr($userBadge->badge->name, 0, 1)) }}</span>
-                        </div>
+                    @php
+                        $badge = $userBadge->badge;
+                    @endphp
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#F4F7F1] via-white to-[#E6EFE0]/40 border border-[#8EA873]/70 hover:shadow-sm transition-all duration-200 flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            {{-- Ikon Badge --}}
+                            <div class="shrink-0 w-12 h-12 rounded-2xl bg-[#2D3A1E] text-[#E6EFE0] flex items-center justify-center shadow-xs">
+                                @include('pages.partials.badge-icon', ['icon' => $badge->icon, 'class' => 'w-6 h-6'])
+                            </div>
 
-                        {{-- Info Badge --}}
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-bold text-slate-900 truncate">{{ $userBadge->badge->name }}</h3>
-                            <p class="text-xs text-slate-500 line-clamp-1">{{ $userBadge->badge->description }}</p>
-                            <div class="mt-1 flex items-center gap-1.5">
-                                <svg class="w-3 h-3 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                </svg>
-                                <span class="text-[11px] text-emerald-700 font-semibold">
-                                    Diraih {{ $userBadge->earned_at->translatedFormat('d M Y') }}
+                            {{-- Nama & Kategori --}}
+                            <div class="flex-1 min-w-0">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6EFE0] text-[#2D3A1E]">
+                                    {{ $badge->category }}
                                 </span>
+                                <h3 class="mt-1 text-base font-serif text-stone-950 leading-snug">{{ $badge->name }}</h3>
                             </div>
                         </div>
 
-                        {{-- Check Icon --}}
-                        <div class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        @if($badge->description)
+                            <p class="text-xs text-stone-500 leading-relaxed line-clamp-2">{{ $badge->description }}</p>
+                        @endif
+
+                        {{-- Tanggal Diperoleh --}}
+                        <div class="pt-3 border-t border-[#CFDEC4]/60 flex items-center gap-1.5 text-[11px] text-[#3D5229] font-medium">
+                            <svg class="w-3.5 h-3.5 text-[#4E6635] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
+                            <span>Diperoleh {{ $userBadge->earned_at ? $userBadge->earned_at->translatedFormat('d F Y') : '-' }}</span>
                         </div>
                     </div>
                 @endforeach
             </div>
 
             {{-- Ringkasan --}}
-            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <p class="text-xs text-slate-500">
-                    Anda telah meraih <strong class="text-emerald-700">{{ $earnedBadges->count() }}</strong> dari <strong>{{ $totalBadges }}</strong> badge yang tersedia.
+            <div class="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <p class="text-stone-500">
+                    Total badge yang sudah dikumpulkan: <strong class="text-[#2D3A1E]">{{ $earnedBadges->count() }} badge</strong> (dari {{ $totalBadges }} badge aktif yang tersedia).
                 </p>
-                @if($earnedBadges->count() < $totalBadges)
-                    <span class="text-xs font-bold text-amber-600">
-                        {{ $totalBadges - $earnedBadges->count() }} badge lagi menunggu
-                    </span>
-                @else
-                    <span class="text-xs font-bold text-emerald-600">
-                        Semua badge berhasil diraih.
-                    </span>
-                @endif
+                <a href="{{ route('badges.index') }}" class="font-semibold text-[#2D3A1E] hover:underline transition">
+                    Lihat semua syarat badge &rarr;
+                </a>
             </div>
         @else
-            {{-- Empty State --}}
-            <div class="text-center py-12">
-                <p class="text-3xl mb-3 font-serif text-stone-300">00</p>
-                <h3 class="text-lg font-bold text-slate-700">Belum Ada Badge</h3>
-                <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-                    Mulai pelajari materi dan selesaikan kuis untuk mendapatkan badge pencapaian pertama Anda!
+            {{-- Empty State (tanpa menampilkan badge yang belum diperoleh) --}}
+            <div class="text-center py-12 space-y-3">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center">
+                    @include('pages.partials.badge-icon', ['icon' => 'award', 'class' => 'w-7 h-7'])
+                </div>
+                <h3 class="text-lg font-serif text-stone-800">Belum Ada Badge yang Diperoleh</h3>
+                <p class="text-sm text-stone-500 max-w-sm mx-auto">
+                    Selesaikan materi, kuis, atau tantangan skenario energi untuk mulai mengumpulkan badge pencapaian Anda.
                 </p>
-                <a href="{{ route('materials.index') }}"
-                   class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition">
-                    Mulai Belajar Sekarang ↗
-                </a>
+                <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                    <a href="{{ route('materials.index') }}"
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D3A1E] hover:bg-[#1F2915] text-white text-xs font-medium transition">
+                        Mulai Belajar ↗
+                    </a>
+                    <a href="{{ route('badges.index') }}"
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition">
+                        Lihat Daftar Badge
+                    </a>
+                </div>
             </div>
         @endif
     </div>

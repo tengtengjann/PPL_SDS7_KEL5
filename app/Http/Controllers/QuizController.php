@@ -6,6 +6,7 @@ use App\Models\Progress;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizResult;
+use App\Services\BadgeAchievementService;
 use App\Services\MissionProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -86,6 +87,7 @@ class QuizController extends Controller
 
         // Gamifikasi: Jika mahasiswa/user sedang login, catat hasil dan beri XP
         $xpEarned = 0;
+        $newBadges = [];
         if (Auth::check()) {
             $user = Auth::user();
 
@@ -121,6 +123,13 @@ class QuizController extends Controller
                     ]
                 );
             }
+
+            // Validasi & pemberian badge otomatis (F-09)
+            $user->refresh();
+            $newBadges = app(BadgeAchievementService::class)->checkAndAwardBadge(
+                $user,
+                ['quizzes_passed', 'quiz_min_score', 'modules_completed', 'xp_reached']
+            );
         }
 
         // Perbarui progres misi harian bertipe kuis (complete_quiz)
@@ -138,7 +147,8 @@ class QuizController extends Controller
             'wrongCount',
             'totalQuestions',
             'xpEarned',
-            'missionSummary'
+            'missionSummary',
+            'newBadges'
         ));
     }
 }

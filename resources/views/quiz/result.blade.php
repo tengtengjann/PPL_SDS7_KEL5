@@ -63,6 +63,20 @@
                     <span>Selamat! Anda memperoleh +{{ $xpEarned }} XP ke akun Anda!</span>
                 </div>
             @endif
+
+            @if(!empty($newBadges))
+                <div class="mt-4 max-w-lg mx-auto rounded-2xl bg-[#F4F7F1] border border-[#CFDEC4] p-4 text-left space-y-2">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#4E6635]">Badge Baru Diperoleh</p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($newBadges as $newBadge)
+                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#CFDEC4] text-xs font-semibold text-[#2D3A1E]">
+                                @include('pages.partials.badge-icon', ['icon' => $newBadge->icon, 'class' => 'w-4 h-4'])
+                                <span>{{ $newBadge->name }}</span>
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Ringkasan Statistik --}}

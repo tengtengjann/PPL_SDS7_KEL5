@@ -222,16 +222,13 @@ class MissionController extends Controller
                     ->with('error', "Syarat misi belum terpenuhi! Selesaikan tugas hingga progres mencapai {$target}/{$target} terlebih dahulu.");
             }
 
-            // Sinkronkan pencapaian badge otomatis jika memenuhi kriteria
+            // Sinkronkan pencapaian badge otomatis jika memenuhi kriteria (F-09)
             $user->refresh();
-            if (class_exists(BadgeController::class)) {
-                $badgeController = app(BadgeController::class);
-                $badgeController->checkAndAwardBadge($user, 'xp_reached');
-                $badgeController->checkAndAwardBadge($user, 'missions_completed');
-            }
+            $badgeService = app(\App\Services\BadgeAchievementService::class);
+            $newBadges = $badgeService->checkAndAwardBadge($user, ['xp_reached', 'missions_completed']);
 
             return redirect()->route('missions.index')
-                ->with('success', "Selamat! Misi \"{$mission->title}\" selesai. Anda memperoleh +{$mission->xp_reward} XP!");
+                ->with('success', "Selamat! Misi \"{$mission->title}\" selesai. Anda memperoleh +{$mission->xp_reward} XP!" . $badgeService->formatAwardMessage($newBadges));
         }
 
         // Mode Guest / Session untuk memudahkan pengujian tanpa login

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Material;
 use App\Models\Progress;
+use App\Services\BadgeAchievementService;
 use App\Services\MissionProgressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -188,6 +189,13 @@ class MaterialController extends Controller
             $message .= ' Progres misi harian terpenuhi — kembali ke halaman Misi Harian untuk klaim XP!';
         } elseif ($missionResult['updated_count'] > 0) {
             $message .= ' Progres misi harian terkait telah diperbarui.';
+        }
+
+        // Validasi & pemberian badge otomatis (F-09)
+        if (Auth::check()) {
+            $badgeService = app(BadgeAchievementService::class);
+            $newBadges = $badgeService->checkAndAwardBadge(Auth::user(), ['modules_completed']);
+            $message .= $badgeService->formatAwardMessage($newBadges);
         }
 
         return redirect()->route('materials.show', $material->id)

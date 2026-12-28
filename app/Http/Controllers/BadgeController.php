@@ -3,116 +3,101 @@
 namespace App\Http\Controllers;
 
 use App\Models\Badge;
-use App\Models\Progress;
-use App\Models\QuizResult;
 use App\Models\User;
 use App\Models\UserBadge;
+use App\Services\BadgeAchievementService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class BadgeController extends Controller
 {
-    /**
-     * Halaman Katalog Badge — Menampilkan semua badge beserta status pencapaian user.
-     */
-    public function index()
-    {
-        $badges = Badge::orderBy('criteria_value', 'asc')->get();
+    public function __construct(
+        private readonly BadgeAchievementService $badgeService
+    ) {
+    }
 
-        // Badge yang sudah diraih user yang sedang login
+    /**
+     * Halaman Daftar Badge Mahasiswa (PBI-025).
+     * Menampilkan seluruh badge aktif dengan status (Sudah Diperoleh / Belum Diperoleh),
+     * kategori, ikon, deskripsi, persyaratan, dan progres pencapaian.
+     */
+    public function index(Request $request): View
+    {
+        $category = trim((string) $request->query('category', ''));
+        $status = strtolower(trim((string) $request->query('status', '')));
+
         $earnedBadgeIds = [];
         $earnedBadges = collect();
+        $newBadges = [];
 
-        if (Auth::check()) {
-            $user = Auth::user();
-            foreach (['modules_completed', 'quizzes_passed', 'xp_reached'] as $type) {
-                $this->checkAndAwardBadge($user, $type);
-            }
+        $user = Auth::user();
+        if ($user) {
+            // Sinkronisasi otomatis badge berdasarkan aktivitas riil di database (tanpa duplikasi)
+            $newBadges = $this->badgeService->checkAndAwardBadge($user);
 
-            $earnedBadges = UserBadge::where('user_id', Auth::id())
+            $earnedBadges = UserBadge::where('user_id', $user->id)
                 ->with('badge')
+                ->whereHas('badge')
                 ->get()
                 ->keyBy('badge_id');
 
-            $earnedBadgeIds = $earnedBadges->keys()->toArray();
+            $earnedBadgeIds = $earnedBadges->keys()->map(fn ($id) => (int) $id)->all();
         }
 
-        // Hitung progress user untuk setiap criteria_type
-        $userStats = $this->getUserStats(Auth::user());
+        $userStats = $this->badgeService->getUserStats($user);
 
-        return view('pages.badge-index', compact('badges', 'earnedBadgeIds', 'earnedBadges', 'userStats'));
-    }
-
-    /**
-     * Cek dan berikan badge secara otomatis setelah aktivitas tertentu.
-     *
-     * Panggil method ini setelah user menyelesaikan modul/kuis/misi, contoh:
-     *   app(BadgeController::class)->checkAndAwardBadge($user, 'modules_completed');
-     *   app(BadgeController::class)->checkAndAwardBadge($user, 'quizzes_passed');
-     *   app(BadgeController::class)->checkAndAwardBadge($user, 'xp_reached');
-     *   app(BadgeController::class)->checkAndAwardBadge($user, 'missions_completed');
-     *
-     * @param  User   $user         User yang akan dicek pencapaiannya.
-     * @param  string $activityType Tipe aktivitas: modules_completed, quizzes_passed, xp_reached, missions_completed.
-     * @return array  Daftar badge baru yang diberikan (bisa kosong).
-     */
-    public function checkAndAwardBadge(User $user, string $activityType): array
-    {
-        $stats = $this->getUserStats($user);
-        $currentValue = $stats[$activityType] ?? 0;
-
-        // Ambil semua badge dengan criteria_type yang sesuai
-        $eligibleBadges = Badge::where('criteria_type', $activityType)
-            ->where('criteria_value', '<=', $currentValue)
+        // Ambil seluruh badge aktif sebagai acuan statistik & filter
+        $allActiveBadges = Badge::active()
+            ->orderBy('category')
+            ->orderBy('criteria_type')
+            ->orderBy('criteria_value')
             ->get();
 
-        // Ambil badge yang sudah dimiliki user
-        $ownedBadgeIds = UserBadge::where('user_id', $user->id)
-            ->pluck('badge_id')
-            ->toArray();
+        $totalActiveCount = $allActiveBadges->count();
+        $earnedActiveCount = $allActiveBadges->whereIn('id', $earnedBadgeIds)->count();
 
-        $newlyAwarded = [];
-
-        foreach ($eligibleBadges as $badge) {
-            if (!in_array($badge->id, $ownedBadgeIds)) {
-                UserBadge::create([
-                    'user_id'   => $user->id,
-                    'badge_id'  => $badge->id,
-                    'earned_at' => now(),
-                ]);
-
-                $newlyAwarded[] = $badge;
+        // Terapkan filter kategori & status
+        $badges = $allActiveBadges->filter(function (Badge $badge) use ($category, $status, $earnedBadgeIds) {
+            if ($category !== '' && strcasecmp($badge->category, $category) !== 0) {
+                return false;
             }
-        }
+            if ($status === 'earned' && !in_array((int) $badge->id, $earnedBadgeIds, true)) {
+                return false;
+            }
+            if ($status === 'locked' && in_array((int) $badge->id, $earnedBadgeIds, true)) {
+                return false;
+            }
+            return true;
+        })->values();
 
-        return $newlyAwarded;
+        // Kategori yang tersedia pada katalog aktif
+        $categories = array_values(array_unique(array_merge(
+            $allActiveBadges->pluck('category')->filter()->all()
+        )));
+
+        return view('pages.badge-index', compact(
+            'badges',
+            'earnedBadgeIds',
+            'earnedBadges',
+            'userStats',
+            'categories',
+            'category',
+            'status',
+            'totalActiveCount',
+            'earnedActiveCount',
+            'newBadges'
+        ));
     }
 
     /**
-     * Hitung statistik aktivitas user untuk pencocokan kriteria badge.
+     * Wrapper kompatibilitas untuk memanggil validasi & pemberian badge otomatis.
+     *
+     * @param  string|list<string>|null  $activityType
+     * @return list<Badge>
      */
-    private function getUserStats(?User $user): array
+    public function checkAndAwardBadge(User $user, string|array|null $activityType = null): array
     {
-        if (!$user) {
-            return [
-                'modules_completed'  => 0,
-                'quizzes_passed'     => 0,
-                'xp_reached'         => 0,
-                'missions_completed' => 0,
-            ];
-        }
-
-        return [
-            'modules_completed'  => Progress::where('user_id', $user->id)
-                                        ->where('status', 'completed')
-                                        ->count(),
-            'quizzes_passed'     => QuizResult::where('user_id', $user->id)->count(),
-            'xp_reached'         => $user->xp ?? 0,
-            'missions_completed' => DB::table('mission_user')
-                                        ->where('user_id', $user->id)
-                                        ->where('is_completed', true)
-                                        ->count(),
-        ];
+        return $this->badgeService->checkAndAwardBadge($user, $activityType);
     }
 }

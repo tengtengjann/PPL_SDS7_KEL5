@@ -249,14 +249,15 @@ Route::middleware(['auth', 'role.sre'])->prefix('admin')->name('admin.')->group(
         return app(QuestionAdminController::class)->destroy($request, $quiz, $question);
     })->name('questions.destroy');
 
-    // 3. Admin CRUD Badge
+    // 3. F-09 (PBI-026): Admin CRUD Badge
     Route::prefix('badges')->name('badges.')->group(function () {
-        Route::get('/',             [BadgeAdminController::class, 'index'])->name('index');
-        Route::get('/create',       [BadgeAdminController::class, 'create'])->name('create');
-        Route::post('/',            [BadgeAdminController::class, 'store'])->name('store');
-        Route::get('/{badge}/edit', [BadgeAdminController::class, 'edit'])->name('edit');
-        Route::put('/{badge}',      [BadgeAdminController::class, 'update'])->name('update');
-        Route::delete('/{badge}',   [BadgeAdminController::class, 'destroy'])->name('destroy');
+        Route::get('/',                    [BadgeAdminController::class, 'index'])->name('index');
+        Route::get('/create',              [BadgeAdminController::class, 'create'])->name('create');
+        Route::post('/',                   [BadgeAdminController::class, 'store'])->name('store');
+        Route::get('/{badge}/edit',        [BadgeAdminController::class, 'edit'])->name('edit');
+        Route::put('/{badge}',             [BadgeAdminController::class, 'update'])->name('update');
+        Route::patch('/{badge}/toggle-active', [BadgeAdminController::class, 'toggleActive'])->name('toggle-active');
+        Route::delete('/{badge}',          [BadgeAdminController::class, 'destroy'])->name('destroy');
     });
 
     // 4. F-11 (PBI-031): Kelola Studi Kasus Tantangan Skenario Energi

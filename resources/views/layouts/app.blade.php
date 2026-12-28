@@ -319,6 +319,7 @@
                     <a href="{{ route('quizzes.index') }}" class="hover:text-stone-900 transition">Kuis Cepat</a>
                     <a href="{{ route('scenarios.index') }}" class="hover:text-stone-900 transition">Tantangan Energi</a>
                     <a href="{{ route('missions.index') }}" class="hover:text-stone-900 transition">Misi Harian</a>
+                    <a href="{{ route('badges.index') }}" class="hover:text-stone-900 transition">Badge</a>
                     <a href="{{ route('leaderboard.index') }}" class="hover:text-stone-900 transition">Peringkat</a>
                     <a href="{{ route('profile.index') }}" class="hover:text-stone-900 transition">Profil</a>
                 </div>

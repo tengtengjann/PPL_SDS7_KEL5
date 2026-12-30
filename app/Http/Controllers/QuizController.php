@@ -113,6 +113,11 @@ class QuizController extends Controller
 
             // Jika nilai memuaskan (>= 80), tandai modul materi terkait sebagai 'completed'
             if ($score >= 80 && $quiz->material_id) {
+                $wasMaterialCompleted = Progress::where('user_id', $user->id)
+                    ->where('material_id', $quiz->material_id)
+                    ->where('status', 'completed')
+                    ->exists();
+
                 Progress::updateOrCreate(
                     [
                         'user_id' => $user->id,
@@ -122,6 +127,16 @@ class QuizController extends Controller
                         'status' => 'completed',
                     ]
                 );
+
+                if (!$wasMaterialCompleted && $quiz->material) {
+                    app(MissionProgressService::class)->recordActivity(
+                        $request,
+                        'read_material',
+                        1,
+                        $user,
+                        $quiz->material->category
+                    );
+                }
             }
 
             // Validasi & pemberian badge otomatis (F-09)
@@ -132,12 +147,15 @@ class QuizController extends Controller
             );
         }
 
-        // Perbarui progres misi harian bertipe kuis (complete_quiz)
-        $missionSummary = app(MissionProgressService::class)->recordActivity(
-            $request,
-            'complete_quiz',
-            max(1, $correctCount)
-        );
+        // Perbarui progres misi bertipe kuis hanya sesuai jumlah jawaban benar (0 benar = 0 progres)
+        $missionSummary = $correctCount > 0
+            ? app(MissionProgressService::class)->recordActivity(
+                $request,
+                'complete_quiz',
+                $correctCount,
+                Auth::user()
+            )
+            : ['updated_count' => 0, 'ready_to_claim' => []];
 
         return view('quiz.result', compact(
             'quiz',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BadgeAdminController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\EnergyScenarioAdminController;
@@ -153,49 +154,19 @@ Route::get('/profil', function () {
 
 
 // =========================================================================
-// Autentikasi & Persona Switcher untuk Pengujian Sprint 1
+// Sistem Autentikasi Laravel (Login, Registrasi Mahasiswa, Logout)
 // =========================================================================
-Route::get('/login', function () {
-    return view('pages.login');
-})->name('login');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
-Route::post('/login', function (Request $request) {
-    $credentials = $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+});
 
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-        return redirect()->intended(route('home'))->with('success', 'Selamat datang kembali di EnergiKita!');
-    }
-
-    return back()->withErrors(['email' => 'Email atau kata sandi tidak cocok.']);
-})->name('login.post');
-
-Route::post('/logout', function (Request $request) {
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-    return redirect()->route('home')->with('info', 'Anda telah keluar dari akun.');
-})->name('logout');
-
-// Quick Demo Persona Switcher (Faris Dzakiy / Mahasiswa vs SRE Admin vs Guest)
-Route::get('/demo-switch/{persona}', function ($persona) {
-    if ($persona === 'mahasiswa') {
-        $user = User::where('email', 'faris@student.ac.id')->first();
-        if ($user) Auth::login($user);
-        return redirect()->route('home')->with('success', 'Beralih ke persona: Faris Dzakiy (Mahasiswa, 85 XP)');
-    } elseif ($persona === 'sre') {
-        $user = User::where('email', 'admin@sre.org')->first();
-        if ($user) Auth::login($user);
-        return redirect()->route('home')->with('success', 'Beralih ke persona: SRE Indonesia (Admin, 450 XP)');
-    } elseif ($persona === 'guest') {
-        Auth::logout();
-        return redirect()->route('home')->with('info', 'Beralih ke mode Pengunjung (Guest: 0 XP, Badge Energy Beginner)');
-    }
-    return redirect()->route('home');
-})->name('demo.switch');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
 
 // =========================================================================

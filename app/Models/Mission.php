@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 class Mission extends Model
 {
@@ -16,6 +17,7 @@ class Mission extends Model
         'xp_reward',
         'criteria',
         'task_type',
+        'task_category',
         'target_count',
         'is_active',
     ];
@@ -48,12 +50,17 @@ class Mission extends Model
     }
 
     /**
-     * Route tujuan tugas sesuai jenis misi (materi, kuis, game, atau fitur terkait).
+     * Route tujuan tugas sesuai jenis misi (materi, kuis, tantangan skenario, game, atau fitur terkait).
      */
     public function getTaskRouteAttribute(): string
     {
+        if ($this->task_type === 'material' && !empty($this->task_category)) {
+            return route('materials.category', Str::slug($this->task_category));
+        }
+
         return match ($this->task_type) {
             'quiz'        => route('quizzes.index'),
+            'scenario'    => route('scenarios.index'),
             'game'        => route('games.index'),
             'leaderboard' => route('leaderboard.index'),
             'badge'       => route('badges.index'),

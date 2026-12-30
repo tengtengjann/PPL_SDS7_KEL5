@@ -6,6 +6,7 @@ use App\Models\EnergyScenario;
 use App\Models\EnergyScenarioOption;
 use App\Models\EnergyScenarioSubmission;
 use App\Services\BadgeAchievementService;
+use App\Services\MissionProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -119,6 +120,14 @@ class EnergyScenarioController extends Controller
             'is_correct' => $isCorrect,
         ]);
 
+        // Perbarui progres misi bertipe tantangan skenario energi (complete_scenario)
+        $missionResult = app(MissionProgressService::class)->recordActivity(
+            $request,
+            'complete_scenario',
+            1,
+            Auth::user()
+        );
+
         // Validasi & pemberian badge otomatis berdasarkan pengerjaan tantangan energi (F-09)
         $badgeService = app(BadgeAchievementService::class);
         $newBadges = $badgeService->checkAndAwardBadge(
@@ -126,9 +135,19 @@ class EnergyScenarioController extends Controller
             ['scenarios_completed', 'scenarios_correct']
         );
 
-        $redirect = redirect()->route('scenarios.result', $submission);
+        $flashParts = [];
+        if (!empty($missionResult['ready_to_claim'])) {
+            $flashParts[] = 'Syarat misi "' . implode('", "', $missionResult['ready_to_claim']) . '" terpenuhi — silakan klaim XP di halaman Misi Harian!';
+        } elseif (!empty($missionResult['updated_count'])) {
+            $flashParts[] = 'Progres misi Tantangan Skenario Energi telah diperbarui.';
+        }
         if (!empty($newBadges)) {
-            $redirect->with('success', trim($badgeService->formatAwardMessage($newBadges)));
+            $flashParts[] = trim($badgeService->formatAwardMessage($newBadges));
+        }
+
+        $redirect = redirect()->route('scenarios.result', $submission);
+        if (!empty($flashParts)) {
+            $redirect->with('success', implode(' ', $flashParts));
         }
 
         return $redirect;

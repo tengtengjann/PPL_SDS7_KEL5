@@ -164,7 +164,14 @@ class MaterialController extends Controller
     {
         $material = Material::findOrFail($id);
 
+        $wasAlreadyCompleted = false;
+
         if (Auth::check()) {
+            $wasAlreadyCompleted = Progress::where('user_id', Auth::id())
+                ->where('material_id', $material->id)
+                ->where('status', 'completed')
+                ->exists();
+
             Progress::updateOrCreate(
                 [
                     'user_id'     => Auth::id(),
@@ -176,13 +183,23 @@ class MaterialController extends Controller
             );
         } else {
             $completedIds = $request->session()->get('guest_completed_materials', []);
-            if (!in_array($material->id, $completedIds, true)) {
+            $wasAlreadyCompleted = in_array($material->id, $completedIds, true);
+            if (!$wasAlreadyCompleted) {
                 $completedIds[] = $material->id;
                 $request->session()->put('guest_completed_materials', $completedIds);
             }
         }
 
-        $missionResult = $missionProgressService->recordActivity($request, 'read_material', 1);
+        $missionResult = ['updated_count' => 0, 'ready_to_claim' => []];
+        if (!$wasAlreadyCompleted) {
+            $missionResult = $missionProgressService->recordActivity(
+                $request,
+                'read_material',
+                1,
+                Auth::user(),
+                $material->category
+            );
+        }
 
         $message = 'Materi "' . $material->title . '" berhasil ditandai selesai!';
         if (!empty($missionResult['ready_to_claim'])) {

@@ -55,6 +55,11 @@ class LearningProgressController extends Controller
         // Pastikan materi ada
         $material = Material::findOrFail($materialId);
 
+        $wasAlreadyCompleted = Progress::where('user_id', $user->id)
+            ->where('material_id', $material->id)
+            ->where('status', 'completed')
+            ->exists();
+
         Progress::updateOrCreate(
             [
                 'user_id' => $user->id,
@@ -65,7 +70,15 @@ class LearningProgressController extends Controller
             ]
         );
 
-        $missionProgressService->recordActivity($request, 'read_material', 1, $user);
+        if (!$wasAlreadyCompleted) {
+            $missionProgressService->recordActivity(
+                $request,
+                'read_material',
+                1,
+                $user,
+                $material->category
+            );
+        }
 
         // Validasi & pemberian badge otomatis (F-09)
         $badgeService = app(BadgeAchievementService::class);

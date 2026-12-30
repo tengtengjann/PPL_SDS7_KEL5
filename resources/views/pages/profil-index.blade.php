@@ -55,6 +55,12 @@
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Email</p>
                     <p class="text-sm font-semibold text-slate-800">{{ $user->email }}</p>
                 </div>
+                @if(!empty($user->nim))
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">NIM</p>
+                        <p class="text-sm font-semibold text-slate-800">{{ $user->nim }}</p>
+                    </div>
+                @endif
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Role / Peran</p>
                     <p class="text-sm font-semibold text-slate-800">

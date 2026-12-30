@@ -89,7 +89,7 @@
                         </div>
                         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
                             <div class="h-full bg-[#B0C79F] rounded-full transition-all duration-500"
-                                 style="width: {{ $completionPercent > 0 ? $completionPercent : 2 }}%;"></div>
+                                 style="width: {{ $completionPercent > 0 ? $completionPercent : 0 }}%;"></div>
                         </div>
                     </div>
                 </div>
@@ -164,10 +164,15 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#4E6635]"></span>
                                         <span>Syarat Terpenuhi</span>
                                     </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF7F2] text-stone-600 border border-[#DCD4C7] text-xs font-semibold">
+                                @elseif($mission->current_progress > 0)
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF7F2] text-[#6E5A40] border border-[#C4B59D] text-xs font-semibold">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#A8916E]"></span>
-                                        <span>Belum Selesai</span>
+                                        <span>Sedang Berjalan</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-50 text-stone-600 border border-stone-200 text-xs font-semibold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
+                                        <span>Belum Dimulai</span>
                                     </span>
                                 @endif
 

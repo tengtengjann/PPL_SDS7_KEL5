@@ -8,63 +8,72 @@ use Illuminate\Database\Seeder;
 class MissionSeeder extends Seeder
 {
     /**
-     * Seed data misi harian bertema SDG 7 (Energi Bersih dan Terjangkau).
+     * Seed 3 misi aktif yang sesuai dengan fitur yang benar-benar tersedia di website.
      */
     public function run(): void
     {
         $missions = [
             [
-                'title'        => 'Pelajari Modul Dasar PLTS Fotovoltaik',
-                'description'  => 'Pahami cara kerja sel surya dalam mengubah radiasi matahari menjadi energi listrik bersih sesuai target SDG 7.2.',
-                'xp_reward'    => 25,
-                'criteria'     => 'Baca dan selesaikan minimal 1 materi kategori Energi Surya.',
-                'task_type'    => 'material',
-                'target_count' => 1,
-                'is_active'    => true,
+                'title'         => 'Pelajari Modul Dasar PLTS Fotovoltaik',
+                'description'   => 'Pahami cara kerja sel surya dalam mengubah radiasi matahari menjadi energi listrik bersih sesuai target SDG 7.2.',
+                'xp_reward'     => 25,
+                'criteria'      => 'Mahasiswa menyelesaikan materi Energi Surya.',
+                'task_type'     => 'material',
+                'task_category' => 'Energi Surya',
+                'target_count'  => 1,
+                'is_active'     => true,
             ],
             [
-                'title'        => 'Uji Pemahaman: Kuis Cepat Energi Angin',
-                'description'  => 'Eksplorasi potensi Pembangkit Listrik Tenaga Bayu (PLTB) di Indonesia melalui tantangan kuis interaktif.',
-                'xp_reward'    => 30,
-                'criteria'     => 'Jawab minimal 3 pertanyaan kuis turbin angin dengan benar.',
-                'task_type'    => 'quiz',
-                'target_count' => 3,
-                'is_active'    => true,
+                'title'         => 'Uji Pemahaman Energi Angin',
+                'description'   => 'Uji pemahaman energi terbarukan Anda melalui pengerjaan kuis interaktif.',
+                'xp_reward'     => 30,
+                'criteria'      => 'Mahasiswa menjawab minimal 3 pertanyaan kuis dengan benar.',
+                'task_type'     => 'quiz',
+                'task_category' => null,
+                'target_count'  => 3,
+                'is_active'     => true,
             ],
             [
-                'title'        => 'Eksplorasi Pembangkit Mikrohidro Pedesaan',
-                'description'  => 'Pelajari pemanfaatan aliran sungai kecil (PLTMH) untuk menghadirkan akses listrik bersih dan terjangkau di wilayah terpencil.',
-                'xp_reward'    => 25,
-                'criteria'     => 'Baca modul studi kasus Energi Air hingga selesai.',
-                'task_type'    => 'material',
-                'target_count' => 1,
-                'is_active'    => true,
-            ],
-            [
-                'title'        => 'Terapkan 3 Aksi Hemat Energi Hari Ini',
-                'description'  => 'Kurangi pemborosan listrik harian dengan mematikan lampu yang tidak digunakan, mencabut charger standby, dan mengatur suhu AC.',
-                'xp_reward'    => 20,
-                'criteria'     => 'Jalankan dan catat 3 aksi konservasi energi rumah tangga.',
-                'task_type'    => 'material',
-                'target_count' => 3,
-                'is_active'    => true,
-            ],
-            [
-                'title'        => 'Duta Transisi Energi Bersih SDG 7',
-                'description'  => 'Perkuat komitmen generasi muda menuju target Net-Zero Emission 2030 dengan menyelesaikan dua topik energi terbarukan berbeda.',
-                'xp_reward'    => 40,
-                'criteria'     => 'Pelajari 2 modul dari kategori energi yang berbeda hari ini.',
-                'task_type'    => 'material',
-                'target_count' => 2,
-                'is_active'    => true,
+                'title'         => 'Tantangan Skenario Energi',
+                'description'   => 'Analisis studi kasus permasalahan energi nyata dan pilih solusi paling tepat.',
+                'xp_reward'     => 20,
+                'criteria'      => 'Mahasiswa berhasil menyelesaikan minimal 1 studi kasus pada fitur Tantangan Energi.',
+                'task_type'     => 'scenario',
+                'task_category' => null,
+                'target_count'  => 1,
+                'is_active'     => true,
             ],
         ];
 
+        $activeTitles = [];
         foreach ($missions as $mission) {
+            $activeTitles[] = $mission['title'];
+
+            // Migrasi judul lama misi ke-2 agar riwayat ID tetap terjaga bila ada
+            if ($mission['title'] === 'Uji Pemahaman Energi Angin') {
+                $oldQuizMission = Mission::where('title', 'Uji Pemahaman: Kuis Cepat Energi Angin')->first();
+                if ($oldQuizMission && !Mission::where('title', $mission['title'])->exists()) {
+                    $oldQuizMission->update($mission);
+                    continue;
+                }
+            }
+
+            // Migrasi misi lama ke-3 (checklist) menjadi Tantangan Skenario Energi agar ID rapi
+            if ($mission['title'] === 'Tantangan Skenario Energi') {
+                $oldChecklistMission = Mission::where('title', 'Terapkan 3 Aksi Hemat Energi Hari Ini')->first();
+                if ($oldChecklistMission && !Mission::where('title', $mission['title'])->exists()) {
+                    $oldChecklistMission->update($mission);
+                    continue;
+                }
+            }
+
             Mission::updateOrCreate(
                 ['title' => $mission['title']],
                 $mission
             );
         }
+
+        // Nonaktifkan misi lama lain yang tidak sesuai daftar terbaru (tanpa menghapus data)
+        Mission::whereNotIn('title', $activeTitles)->update(['is_active' => false]);
     }
 }

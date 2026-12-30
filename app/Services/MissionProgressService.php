@@ -14,22 +14,29 @@ class MissionProgressService
      * Pemetaan tipe aktivitas pengguna ke kolom task_type pada tabel missions.
      */
     private const ACTIVITY_TO_TASK_TYPE = [
-        'read_material' => 'material',
-        'material'      => 'material',
-        'complete_quiz' => 'quiz',
-        'quiz'          => 'quiz',
-        'play_game'     => 'game',
-        'game'          => 'game',
+        'read_material'     => 'material',
+        'material'          => 'material',
+        'complete_quiz'     => 'quiz',
+        'quiz'              => 'quiz',
+        'complete_scenario' => 'scenario',
+        'scenario'          => 'scenario',
+        'play_game'         => 'game',
+        'game'              => 'game',
     ];
 
     /**
-     * Menambah current_progress pada seluruh misi harian aktif yang sesuai dengan tipe aktivitas.
-     * Progres dibatasi hingga target_count dan TIDAK otomatis mengklaim XP (user tetap klik Klaim +XP di /misi).
+     * Menambah current_progress pada seluruh misi aktif yang sesuai dengan tipe aktivitas (dan kategori bila ditentukan).
+     * Progres dibatasi hingga target_count dan TIDAK otomatis mengklaim XP (user tetap klik Klaim XP di /misi).
      *
      * @return array{updated_count: int, ready_to_claim: array<int, string>}
      */
-    public function recordActivity(Request $request, string $activityType, int $increment = 1, ?User $user = null): array
-    {
+    public function recordActivity(
+        Request $request,
+        string $activityType,
+        int $increment = 1,
+        ?User $user = null,
+        ?string $category = null
+    ): array {
         $taskType = self::ACTIVITY_TO_TASK_TYPE[$activityType] ?? null;
         if (!$taskType || $increment <= 0) {
             return ['updated_count' => 0, 'ready_to_claim' => []];
@@ -38,7 +45,19 @@ class MissionProgressService
         $missions = Mission::active()
             ->where('task_type', $taskType)
             ->orderBy('id')
-            ->get();
+            ->get()
+            ->filter(function (Mission $mission) use ($category) {
+                if (empty($mission->task_category)) {
+                    return true;
+                }
+
+                if ($category === null || trim($category) === '') {
+                    return false;
+                }
+
+                return mb_strtolower(trim($mission->task_category), 'UTF-8') === mb_strtolower(trim($category), 'UTF-8');
+            })
+            ->values();
 
         if ($missions->isEmpty()) {
             return ['updated_count' => 0, 'ready_to_claim' => []];

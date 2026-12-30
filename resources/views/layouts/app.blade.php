@@ -127,37 +127,6 @@
         $isSre = Auth::check() && Auth::user()->isSreAdmin();
     @endphp
 
-    {{-- Bar simulasi persona (demo) — ringkas, satu baris, tidak melebar --}}
-    <div class="bg-[#1C2415] text-stone-400 text-[11px]">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between gap-3">
-            <p class="truncate min-w-0">
-                <span class="hidden sm:inline">Mode demo &middot; </span>
-                <span class="text-stone-200 font-medium">
-                    @auth
-                        {{ Auth::user()->isSreAdmin() ? 'Admin SRE' : 'Mahasiswa' }}
-                    @else
-                        Pengunjung
-                    @endauth
-                </span>
-            </p>
-            <div class="flex items-center gap-0.5 p-0.5 rounded-full bg-white/5 shrink-0">
-                @php
-                    $personas = [
-                        'mahasiswa' => ['Mahasiswa', Auth::check() && Auth::user()->role === 'mahasiswa'],
-                        'sre' => ['Admin SRE', Auth::check() && Auth::user()->isSreAdmin()],
-                        'guest' => ['Guest', !Auth::check()],
-                    ];
-                @endphp
-                @foreach($personas as $key => [$label, $active])
-                    <a href="{{ route('demo.switch', $key) }}"
-                       class="px-2.5 py-0.5 rounded-full transition {{ $active ? 'bg-[#E6EFE0] text-[#2D3A1E] font-semibold' : 'text-stone-400 hover:text-white' }}">
-                        {{ $label }}
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </div>
-
     {{-- NAVBAR --}}
     <header class="sticky top-0 z-50 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-stone-200/70">
         {{-- Scroll Progress Bar Halus di Puncak Navbar --}}
@@ -165,7 +134,7 @@
             <div id="scroll-progress-bar" class="h-full bg-[#4E6635] origin-left scale-x-0 transition-transform duration-75 ease-out"></div>
         </div>
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
-            <div class="flex items-center justify-between h-16 gap-6">
+            <div class="flex items-center justify-between h-16 gap-4">
 
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="shrink-0 text-2xl font-serif tracking-tight text-stone-950 hover:text-[#2D3A1E] transition">
@@ -173,7 +142,7 @@
                 </a>
 
                 {{-- Navigasi utama (desktop) --}}
-                <nav class="hidden lg:flex items-center gap-7 text-[13px] font-medium whitespace-nowrap">
+                <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] font-medium whitespace-nowrap">
                     @foreach($navLinks as $link)
                         @php $active = request()->routeIs(...$link['active']); @endphp
                         <a href="{{ route($link['route']) }}"
@@ -187,28 +156,34 @@
                 </nav>
 
                 {{-- Aksi kanan --}}
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
                     @auth
                         @if($isSre)
                             <a href="{{ route('admin.materials.index') }}"
-                               class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request()->routeIs('admin.*') ? 'bg-[#2D3A1E] text-white' : 'bg-[#E6EFE0] text-[#2D3A1E] hover:bg-[#D9E6D2]' }}">
+                               class="hidden md:inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request()->routeIs('admin.*') ? 'bg-[#2D3A1E] text-white' : 'bg-[#E6EFE0] text-[#2D3A1E] hover:bg-[#D9E6D2]' }}">
                                 Panel SRE <span aria-hidden="true">↗</span>
                             </a>
                         @endif
 
-                        {{-- Dropdown profil --}}
+                        {{-- Dropdown akun pengguna --}}
                         <details class="relative hidden sm:block" id="profile-menu">
-                            <summary class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-stone-200 hover:border-stone-300 bg-white/60 cursor-pointer select-none transition">
-                                <span class="w-7 h-7 rounded-full bg-[#2D3A1E] text-white text-[11px] font-semibold flex items-center justify-center">
+                            <summary class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-stone-200 hover:border-stone-300 bg-white/70 cursor-pointer select-none transition">
+                                <span class="w-7 h-7 rounded-full bg-[#2D3A1E] text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
                                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                 </span>
-                                <span class="text-xs font-semibold text-stone-800 tabular-nums">{{ Auth::user()->xp }} XP</span>
-                                <svg class="w-3 h-3 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <span class="text-xs font-semibold text-stone-800 max-w-[115px] truncate">{{ Auth::user()->name }}</span>
+                                <svg class="w-3 h-3 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </summary>
-                            <div class="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-stone-200 shadow-xl shadow-stone-900/5 p-2 text-sm">
+                            <div class="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-stone-200 shadow-xl shadow-stone-900/5 p-2 text-sm z-50">
                                 <div class="px-3 py-3 border-b border-stone-100 mb-1">
                                     <p class="font-semibold text-stone-900 truncate">{{ Auth::user()->name }}</p>
                                     <p class="text-xs text-stone-500 truncate">{{ Auth::user()->email }}</p>
+                                    <div class="mt-2 flex items-center gap-2">
+                                        <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6EFE0] text-[#2D3A1E]">
+                                            {{ $isSre ? 'Admin SRE' : 'Mahasiswa' }}
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-stone-600 tabular-nums">{{ Auth::user()->xp }} XP</span>
+                                    </div>
                                 </div>
                                 <a href="{{ route('profile.index') }}" class="block px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-50">Profil Saya</a>
                                 <a href="{{ route('learning-progress.index') }}" class="block px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-50">Progres Belajar</a>
@@ -224,13 +199,30 @@
                                 <div class="my-1 border-t border-stone-100"></div>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-[#9A4B39] hover:bg-[#FBF4F2]">Keluar</button>
+                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-[#9A4B39] hover:bg-[#FBF4F2]">Logout</button>
                                 </form>
                             </div>
                         </details>
+
+                        {{-- Tombol Profil & Logout langsung di navbar (desktop) --}}
+                        <a href="{{ route('profile.index') }}"
+                           class="hidden sm:inline-flex items-center px-3 py-2 rounded-full text-xs font-medium text-stone-600 hover:text-stone-950 hover:bg-stone-100 transition">
+                            Profil
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline-flex">
+                            @csrf
+                            <button type="submit"
+                                    class="inline-flex items-center px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:bg-[#FBF4F2] hover:border-[#EBC9BF] text-[#9A4B39] text-xs font-medium transition">
+                                Logout
+                            </button>
+                        </form>
                     @else
-                        <a href="{{ route('profile.index') }}" class="hidden sm:inline text-xs font-medium text-stone-500 hover:text-stone-900 px-2 transition">Profil</a>
-                        <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2D3A1E] hover:bg-[#1F2915] text-white text-xs font-medium transition">
+                        <a href="{{ route('register') }}"
+                           class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-xs font-medium text-stone-600 hover:text-stone-950 hover:bg-stone-100 transition">
+                            Daftar
+                        </a>
+                        <a href="{{ route('login') }}"
+                           class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2D3A1E] hover:bg-[#1F2915] text-white text-xs font-medium transition">
                             Masuk <span aria-hidden="true">↗</span>
                         </a>
                     @endauth
@@ -248,17 +240,19 @@
         <div id="mobile-menu" class="hidden lg:hidden border-t border-stone-200 bg-[#FAF9F5]">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 grid gap-1 text-sm">
                 <a href="{{ route('home') }}" class="py-2 {{ request()->routeIs('home') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Beranda</a>
-                <a href="{{ route('materials.index') }}" class="py-2 {{ request()->routeIs('materials.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Materi Belajar</a>
-                <a href="{{ route('quizzes.index') }}" class="py-2 {{ request()->routeIs('quizzes.*', 'quiz.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Kuis Cepat</a>
-                <a href="{{ route('scenarios.index') }}" class="py-2 {{ request()->routeIs('scenarios.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Tantangan Skenario Energi</a>
-                <a href="{{ route('missions.index') }}" class="py-2 {{ request()->routeIs('missions.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Misi Harian</a>
-                <a href="{{ route('games.index') }}" class="py-2 {{ request()->routeIs('games.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Game Edukasi</a>
-                <a href="{{ route('leaderboard.index') }}" class="py-2 {{ request()->routeIs('leaderboard.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Papan Peringkat</a>
-                <a href="{{ route('badges.index') }}" class="py-2 {{ request()->routeIs('badges.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Badge Pencapaian</a>
+                <a href="{{ route('materials.index') }}" class="py-2 {{ request()->routeIs('materials.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Materi</a>
+                <a href="{{ route('quizzes.index') }}" class="py-2 {{ request()->routeIs('quizzes.*', 'quiz.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Kuis</a>
+                <a href="{{ route('scenarios.index') }}" class="py-2 {{ request()->routeIs('scenarios.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Tantangan</a>
+                <a href="{{ route('missions.index') }}" class="py-2 {{ request()->routeIs('missions.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Misi</a>
+                <a href="{{ route('games.index') }}" class="py-2 {{ request()->routeIs('games.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Game</a>
+                <a href="{{ route('leaderboard.index') }}" class="py-2 {{ request()->routeIs('leaderboard.*') ? 'font-semibold text-stone-950' : 'text-stone-600' }}">Peringkat</a>
                 @auth
-                    <a href="{{ route('learning-progress.index') }}" class="py-2 text-stone-600">Progres Belajar</a>
-                    <a href="{{ route('quiz-history.index') }}" class="py-2 text-stone-600">Riwayat Kuis</a>
-                    <a href="{{ route('profile.index') }}" class="py-2 text-stone-600">Profil Saya</a>
+                    <div class="mt-2 pt-3 border-t border-stone-200 grid gap-1">
+                        <a href="{{ route('profile.index') }}" class="py-2 text-stone-600">Profil</a>
+                        <a href="{{ route('learning-progress.index') }}" class="py-2 text-stone-600">Progres Belajar</a>
+                        <a href="{{ route('quiz-history.index') }}" class="py-2 text-stone-600">Riwayat Kuis</a>
+                        <a href="{{ route('badges.index') }}" class="py-2 text-stone-600">Badge Pencapaian</a>
+                    </div>
                     @if($isSre)
                         <div class="mt-2 pt-3 border-t border-stone-200 grid gap-1">
                             <a href="{{ route('admin.materials.index') }}" class="py-2 font-semibold text-[#2D3A1E]">Panel SRE — Materi &amp; Kuis</a>
@@ -266,15 +260,18 @@
                             <a href="{{ route('admin.badges.index') }}" class="py-2 font-semibold text-[#2D3A1E]">Panel SRE — Badge</a>
                         </div>
                     @endif
-                    <div class="mt-2 pt-3 border-t border-stone-200 flex items-center justify-between">
-                        <span class="text-stone-800 font-medium truncate">{{ Auth::user()->name }} &middot; {{ Auth::user()->xp }} XP</span>
+                    <div class="mt-2 pt-3 border-t border-stone-200 flex items-center justify-between gap-3">
+                        <span class="text-stone-800 font-medium truncate">{{ Auth::user()->name }} &middot; {{ $isSre ? 'Admin SRE' : 'Mahasiswa' }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="px-4 py-1.5 rounded-full bg-stone-100 text-[#9A4B39] text-xs font-medium">Keluar</button>
+                            <button type="submit" class="px-4 py-1.5 rounded-full bg-[#FBF4F2] border border-[#EBC9BF] text-[#9A4B39] text-xs font-medium">Logout</button>
                         </form>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="mt-3 block py-2.5 text-center rounded-full bg-[#2D3A1E] text-white text-xs font-medium">Masuk ke Akun ↗</a>
+                    <div class="mt-3 pt-3 border-t border-stone-200 grid grid-cols-2 gap-2.5">
+                        <a href="{{ route('register') }}" class="block py-2.5 text-center rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-medium">Daftar</a>
+                        <a href="{{ route('login') }}" class="block py-2.5 text-center rounded-full bg-[#2D3A1E] text-white text-xs font-medium">Masuk ↗</a>
+                    </div>
                 @endauth
             </div>
         </div>

@@ -39,6 +39,9 @@ class MissionController extends Controller
                 $mission->is_completed = (bool) ($record->is_completed ?? false);
                 $mission->xp_claimed = (bool) ($record->xp_claimed ?? false);
                 $mission->completed_at = $record->completed_at ?? null;
+                $mission->status_label = ($mission->xp_claimed || $mission->is_completed)
+                    ? 'Selesai'
+                    : ($mission->is_eligible ? 'Syarat Terpenuhi' : ($current > 0 ? 'Sedang Berjalan' : 'Belum Dimulai'));
                 $mission->task_url = $mission->task_route;
             }
 
@@ -58,6 +61,9 @@ class MissionController extends Controller
                 $mission->is_completed = (bool) ($record['is_completed'] ?? false);
                 $mission->xp_claimed = (bool) ($record['xp_claimed'] ?? false);
                 $mission->completed_at = $record['completed_at'] ?? null;
+                $mission->status_label = ($mission->xp_claimed || $mission->is_completed)
+                    ? 'Selesai'
+                    : ($mission->is_eligible ? 'Syarat Terpenuhi' : ($current > 0 ? 'Sedang Berjalan' : 'Belum Dimulai'));
                 $mission->task_url = $mission->task_route;
             }
 

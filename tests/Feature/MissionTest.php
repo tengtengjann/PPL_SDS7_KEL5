@@ -169,15 +169,21 @@ class MissionTest extends TestCase
      */
     public function test_completing_material_and_quiz_updates_mission_progress_and_unlocks_claim(): void
     {
-        $student = User::where('email', 'faris@student.ac.id')->firstOrFail();
+        $student = User::create([
+            'name'     => 'Mahasiswa Uji Integrasi',
+            'email'    => 'integrasi.misi@student.ac.id',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role'     => 'mahasiswa',
+            'xp'       => 0,
+        ]);
         $initialXp = (int) $student->xp;
 
-        // 1. Selesaikan 1 materi -> misi bertipe 'material' dengan target_count = 1 siap diklaim
+        // 1. Selesaikan 1 materi Energi Surya -> misi bertipe 'material' dengan target_count = 1 siap diklaim
         $materialMission = Mission::active()
             ->where('task_type', 'material')
             ->where('target_count', 1)
             ->firstOrFail();
-        $material = Material::firstOrFail();
+        $material = Material::where('category', 'Energi Surya')->firstOrFail();
 
         $this->actingAs($student)
             ->post(route('materials.complete', $material->id))

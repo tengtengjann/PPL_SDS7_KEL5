@@ -22,6 +22,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'nim',
         'email',
         'password',
         'role',
@@ -55,6 +56,11 @@ class User extends Authenticatable
     public function isSreAdmin(): bool
     {
         return $this->role === 'sre' || $this->role === 'admin';
+    }
+
+    public function isStudent(): bool
+    {
+        return $this->role === 'mahasiswa';
     }
 
     public function progress(): HasMany
